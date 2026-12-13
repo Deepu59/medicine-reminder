@@ -1,7 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import {
-    Alert,
     Pressable,
     ScrollView,
     StyleSheet,
@@ -11,6 +10,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { addMedicine } from "@/store/medicines";
+import { showMessage } from "@/utils/dialogs";
 
 export default function AddMedicineScreen() {
   const [name, setName] = useState("");
@@ -19,15 +19,16 @@ export default function AddMedicineScreen() {
 
   function handleAdd() {
     if (!name.trim() || !dose.trim()) {
-      Alert.alert("Missing details", "Enter the medicine name and dose.");
+      showMessage("Missing details", "Enter the medicine name and dose.");
       return;
     }
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time.trim())) {
-      Alert.alert("Invalid time", "Use 24-hour format, for example 08:00.");
+    const times = [...new Set(time.split(',').map((value) => value.trim()))];
+    if (times.some((value) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(value))) {
+      showMessage("Invalid time", "Enter one or more 24-hour times separated by commas, for example 08:00, 20:00.");
       return;
     }
 
-    addMedicine(name.trim(), dose.trim(), time.trim());
+    addMedicine(name.trim(), dose.trim(), times.sort());
     setName("");
     setDose("");
     setTime("");
@@ -60,15 +61,15 @@ export default function AddMedicineScreen() {
           placeholderTextColor="#9CA3AF"
         />
 
-        <Text style={styles.label}>Time (24-hour format)</Text>
+        <Text style={styles.label}>Times (24-hour format)</Text>
         <TextInput
           style={styles.input}
           value={time}
           onChangeText={setTime}
-          placeholder="e.g. 08:00"
+          placeholder="e.g. 08:00, 20:00"
           placeholderTextColor="#9CA3AF"
           keyboardType="numbers-and-punctuation"
-          maxLength={5}
+          maxLength={64}
         />
 
         <Pressable style={styles.button} onPress={handleAdd}>

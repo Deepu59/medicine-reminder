@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { confirmAction, showMessage } from '@/utils/dialogs';
 
 type Contact = { name: string; phone: string };
 
@@ -13,11 +14,11 @@ export default function ContactScreen() {
     const number = phone.replace(/[\s-]/g, '');
 
     if (!name.trim()) {
-      Alert.alert('Missing name', 'Enter the contact name.');
+      showMessage('Missing name', 'Enter the contact name.');
       return;
     }
     if (!/^\+?\d{7,15}$/.test(number)) {
-      Alert.alert('Invalid number', 'Enter 7 to 15 digits. A + at the start is allowed.');
+      showMessage('Invalid number', 'Enter 7 to 15 digits. A + at the start is allowed.');
       return;
     }
 
@@ -27,17 +28,14 @@ export default function ContactScreen() {
   }
 
   function confirmDelete() {
-    Alert.alert('Delete contact', 'Delete this contact?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => setContact(null) },
-    ]);
+    confirmAction('Delete contact', 'Delete this contact?', () => setContact(null));
   }
 
   async function openLink(url: string) {
     try {
       await Linking.openURL(url);
     } catch {
-      Alert.alert('Not available', 'Calls and messages need a real phone.');
+      showMessage('Not available', 'Calls and messages need a real phone.');
     }
   }
 
